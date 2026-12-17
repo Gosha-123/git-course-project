@@ -62,6 +62,16 @@ public final class Journal {
         return Collections.unmodifiableList(lines);
     }
 
+    /** Returns the last {@code limit} entries of the active journal in file order. */
+    public List<String> list(int limit) throws IOException {
+        if (limit <= 0) {
+            throw new IllegalArgumentException("Limit must be positive.");
+        }
+        List<String> entries = list();
+        int fromIndex = Math.max(0, entries.size() - limit);
+        return Collections.unmodifiableList(entries.subList(fromIndex, entries.size()));
+    }
+
     public List<String> search(LocalDate date) throws IOException {
         Objects.requireNonNull(date);
         List<String> matches = new ArrayList<>();

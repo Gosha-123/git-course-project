@@ -20,7 +20,7 @@ public final class ChronicleCli {
     static void run(String[] args) throws IOException {
         if (args.length == 0) {
             throw new IllegalArgumentException(
-                    "Usage: add <text> | list | search <YYYY-MM-DD>");
+                    "Usage: add <text> | list [--limit N] | search <YYYY-MM-DD>");
         }
         Path path = Path.of(System.getProperty("chronicle.file", "journal.txt"));
         Journal journal = new Journal(path, Clock.systemUTC());
@@ -33,10 +33,7 @@ public final class ChronicleCli {
                 System.out.println("Entry added.");
                 break;
             case "list":
-                if (args.length != 1) {
-                    throw new IllegalArgumentException("list takes no arguments.");
-                }
-                journal.list().forEach(System.out::println);
+                printList(journal, args);
                 break;
             case "search":
                 if (args.length != 2) {
@@ -47,5 +44,30 @@ public final class ChronicleCli {
             default:
                 throw new IllegalArgumentException("Unknown command: " + args[0]);
         }
+    }
+
+    private static void printList(Journal journal, String[] args) throws IOException {
+        if (args.length == 1) {
+            journal.list().forEach(System.out::println);
+            return;
+        }
+        if (args.length == 3 && "--limit".equals(args[1])) {
+            journal.list(parseLimit(args[2])).forEach(System.out::println);
+            return;
+        }
+        throw new IllegalArgumentException("Usage: list [--limit N]");
+    }
+
+    private static int parseLimit(String value) {
+        final int limit;
+        try {
+            limit = Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("--limit expects a positive integer.");
+        }
+        if (limit <= 0) {
+            throw new IllegalArgumentException("--limit expects a positive integer.");
+        }
+        return limit;
     }
 }
